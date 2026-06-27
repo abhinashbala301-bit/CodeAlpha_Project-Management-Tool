@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus — Project Management</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #18181f;
+    --surface2: #1e1e28;
+    --border: #2a2a38;
+    --accent: #7c6af5;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --sidebar-w: 240px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-size: 14px;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+
+  .logo-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .sidebar-section {
+    padding: 14px 12px 8px;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 0 6px 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    font-weight: 500;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(124,106,245,0.15); color: var(--accent2); }
+  .nav-item .icon { font-size: 15px; width: 20px; text-align: center; }
+
+  .project-list { flex: 1; overflow-y: auto; }
+
+  .project-badge {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 2px 12px;
+    transition: all 0.15s;
+  }
+
+  .project-badge:hover { background: var(--surface2); }
+  .project-badge.active { background: rgba(124,106,245,0.12); }
+
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .project-name { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+  .project-count {
+    font-size: 10px; background: var(--border);
+    padding: 1px 6px; border-radius: 20px; color: var(--muted);
+  }
+
+  .sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .user-info { flex: 1; }
+  .user-name { font-size: 13px; font-weight: 600; }
+  .user-role { font-size: 11px; color: var(--muted); }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .topbar {
+    height: 58px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .topbar-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #6b5ae0; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+  .tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .tab {
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+
+  .tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* BOARD */
+  .board-view {
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 24px;
+    display: flex;
+    gap: 16px;
+  }
+
+  .column {
+    width: 280px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .column-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 2px;
+  }
+
+  .col-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .col-title { font-size: 13px; font-weight: 700; flex: 1; }
+  .col-count {
+    font-size: 11px; color: var(--muted);
+    background: var(--border);
+    padding: 2px 7px; border-radius: 20px;
+  }
+
+  .col-add {
+    background: none; border: none;
+    color: var(--muted); cursor: pointer;
+    font-size: 18px; padding: 0 4px;
+    transition: color 0.15s;
+  }
+  .col-add:hover { color: var(--accent2); }
+
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(124,106,245,0.15);
+  }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .card-title { font-size: 13px; font-weight: 600; line-height: 1.4; margin-bottom: 10px; }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .card-due {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .priority-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .priority-high { background: rgba(248,113,113,0.15); color: var(--red); }
+  .priority-med  { background: rgba(251,191,36,0.15);  color: var(--amber); }
+  .priority-low  { background: rgba(52,211,153,0.15);  color: var(--green); }
+
+  .assignees {
+    display: flex;
+    margin-left: auto;
+  }
+
+  .av-sm {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+    font-weight: 700;
+    border: 2px solid var(--surface);
+    margin-left: -5px;
+  }
+
+  .card-comment-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 28px;
+    transform: translateY(16px);
+    transition: transform 0.2s;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+
+  .modal-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    flex: 1;
+    margin-right: 16px;
+  }
+
+  .modal-close {
+    background: none; border: none;
+    color: var(--muted); cursor: pointer;
+    font-size: 20px; padding: 2px 6px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .modal-close:hover { background: var(--border); color: var(--text); }
+
+  .modal-section { margin-bottom: 20px; }
+
+  .modal-label {
+    font-size: 11px; font-weight: 700;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.8px; margin-bottom: 8px;
+  }
+
+  .modal-desc {
+    font-size: 13px;
+    color: rgba(232,232,240,0.75);
+    line-height: 1.6;
+    background: var(--surface2);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .comment-box {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .comment-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .comment-input:focus { border-color: var(--accent); }
+
+  .comment-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .comment-text { font-size: 13px; line-height: 1.5; }
+  .comment-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ADD TASK MODAL */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    font-size: 12px; font-weight: 600;
+    color: var(--muted); margin-bottom: 6px;
+    display: block;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-select option { background: var(--surface2); }
+  .form-textarea { resize: vertical; min-height: 80px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* NOTIFICATION TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">⬡</div>
+    <div class="logo-name">Nexus</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Menu</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="icon">🏠</span> Dashboard</div>
+    <div class="nav-item active" onclick="setNav(this)"><span class="icon">📋</span> Projects</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="icon">✅</span> My Tasks</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="icon">💬</span> Messages</div>
+    <div class="nav-item" onclick="setNav(this)"><span class="icon">🔔</span> Notifications
+      <span style="margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;">3</span>
+    </div>
+  </div>
+
+  <div class="sidebar-section" style="flex:1;">
+    <div class="sidebar-label">Projects</div>
+    <div class="project-list">
+      <div class="project-badge active" onclick="selectProject(this, 'Alpha Launch')">
+        <div class="dot" style="background:#7c6af5;"></div>
+        <div class="project-name">Alpha Launch</div>
+        <div class="project-count">8</div>
+      </div>
+      <div class="project-badge" onclick="selectProject(this, 'Backend API')">
+        <div class="dot" style="background:#34d399;"></div>
+        <div class="project-name">Backend API</div>
+        <div class="project-count">5</div>
+      </div>
+      <div class="project-badge" onclick="selectProject(this, 'UI Redesign')">
+        <div class="dot" style="background:#fbbf24;"></div>
+        <div class="project-name">UI Redesign</div>
+        <div class="project-count">12</div>
+      </div>
+      <div class="project-badge" onclick="selectProject(this, 'Marketing')">
+        <div class="dot" style="background:#f87171;"></div>
+        <div class="project-name">Marketing</div>
+        <div class="project-count">4</div>
+      </div>
+      <div class="project-badge" style="cursor:pointer;" onclick="showToast('Project creation coming soon!')">
+        <div class="dot" style="background:var(--border);"></div>
+        <div class="project-name" style="color:var(--muted);">+ New Project</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="avatar">AK</div>
+    <div class="user-info">
+      <div class="user-name">Arjun K.</div>
+      <div class="user-role">Product Lead</div>
+    </div>
+    <span style="cursor:pointer;color:var(--muted);font-size:16px;">⚙</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="proj-title">📌 Alpha Launch</div>
+    <button class="btn btn-ghost" onclick="showToast('Filter panel opening...')">⚡ Filter</button>
+    <button class="btn btn-ghost" onclick="showToast('Invite sent!')">👥 Invite</button>
+    <button class="btn btn-primary" onclick="openAddTask()">+ Add Task</button>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="setTab(this)">Board</div>
+    <div class="tab" onclick="setTab(this)">List</div>
+    <div class="tab" onclick="setTab(this)">Timeline</div>
+    <div class="tab" onclick="setTab(this)">Calendar</div>
+  </div>
+
+  <div class="board-view" id="board">
+
+    <!-- COLUMN: TO DO -->
+    <div class="column">
+      <div class="column-header">
+        <div class="col-dot" style="background:#6b6b80;"></div>
+        <div class="col-title">To Do</div>
+        <div class="col-count" id="todo-count">3</div>
+        <button class="col-add" onclick="openAddTaskTo('todo')" title="Add task">+</button>
+      </div>
+      <div class="card-list" id="col-todo">
+
+        <div class="card" onclick="openCard('Design landing page wireframes','Create low-fi wireframes for the main landing page including hero, features, and CTA sections.','Design','med','Aug 2','Priya S., Raj M.','2 comments')">
+          <div class="card-tag" style="background:rgba(124,106,245,0.15);color:#a78bfa;">Design</div>
+          <div class="card-title">Design landing page wireframes</div>
+          <div class="card-meta">
+            <div class="card-due">📅 Aug 2</div>
+            <div class="priority-badge priority-med">Medium</div>
+            <div class="assignees">
+              <div class="av-sm" style="background:linear-gradient(135deg,#7c6af5,#a855f7);">PS</div>
+              <div class="av-sm" style="background:linear-gradient(135deg,#34d399,#059669);">RM</div>
+            </div>
+          </div>
+          <div class="card-comment-row">💬 2 comments</div>
+        </div>
+
+        <div class="card" onclick="openCard('Write onboarding copy','Draft the welcome email sequence for new users (5 emails).','Content','low','Aug 5','Nadia T.','0 comments')">
+          <div class="card-tag" style="background:rgba(52,211,153,0.15);color:#34d399;">Content</div>
+          <div class="card-title">Write onboarding email sequence</div>
+          <div class="card-meta">
+            <div class="card-due">📅 Aug 5</div>
+            <div class="priority-badge priority-low">Low</div>
+            <div class="assignees">
+              <div class="av-sm" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);">NT</div>
+            </div>
+          </div>
+          <div class="card-comment-row">💬 0 comments</div>
+        </div>
+
+        <div class="card" onclick="openCard('Set up CI/CD pipeline','Configure GitHub Actions for automated testing and deployment to staging.','DevOps','high','Jul 30','Sven K.','1 comment')">
+          <div class="card-tag" style="background:rgba(248,113,113,0.15);color:#f87171;">DevOps</div>
+          <div class="card-title">Set up CI/CD pipeline</div>
+          <div class="card-meta">
+            <div class="card-due">📅 Jul 30</div>
+            <div class="priority-badge priority-high">High</div>
+            <div class="assignees">
+              <div class="av-sm" style="background:linear-gradient(135deg,#f87171,#dc2626);">SK</div>
+            </div>
+          </div>
+          <div class="card-comment-row">💬 1 comment</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- COLUMN: IN PROGRESS -->
+    <div class="column">
+      <div class="column-header">
+        <div class="col-dot" style="background:#fbbf24;"></div>
+        <div class="col-title">In Progress</div>
+        <div class="col-count" id="prog-count">3</div>
+        <button class="col-add" onclick="openAddTaskTo('progress')" title="Add task">+</button>
+      </div>
+      <div class="card-list" id="col-progress">
+
+        <div class="card" onclick="openCard('Build auth system','Implement JWT-based login, registration, and session management using Express.js.','Backend','high','Jul 28','Arjun K., Sven K.','5 comments')">
+          <div class="card-tag" style="background:rgba(251,191,36,0.15);color:#fbbf24;">Backend</div>
+          <div class="card-title">Build auth system</div>
+          <div style="background:var(--surface2);border-radius:6px;height:4px;margin-bottom:10px;overflow:hidden;">
+            <div style="background:var(--accent);width:65%;height:100%;border-radius:6px;"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">65% complete</div>
+          <div class="card-meta">
+            <div class="card-due">📅 Jul 28</div>
+            <div class="priority-badge priority-high">High</div>
+            <div class="assignees">
+              <div class="av-sm" style="background:linear-gradient(135deg,#7c6af5,#a855f7);">AK</div>
+              <div class="av-sm" style="background:linear-gradient(135deg,#f87171,#dc2626);">SK</div>
+            </div>
+          </div>
+          <div class="card-comment-row">💬 5 comments</div>
+        </div>
+
+        <div class="card" onclick="openCard('Database schema design','Design normalized PostgreSQL schema for users, projects, tasks, and comments tables.','Backend','high','Jul 26','Priya S.','3 comments')">
+          <div class="card-tag" style="background:rgba(251,191,36,0.15);color:#fbbf24;">Backend</div>
+          <div class="card-title">Database schema design</div>
+          <div style="background:var(--surface2);border-radius:6px;height:4px;margin-bottom:10px;overflow:hidden;">
+            <div style="background:var(--green);width:85%;height:100%;border-radius:6px;"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">85% complete</div>
+          <div class="card-meta">
+            <div class="card-due">📅 Jul 26</div>
+            <div class="priority-badge priority-high">High</div>
+            <div class="assignees">
+              <div class="av-sm" style="background:linear-gradient(135deg,#7c6af5,#a855f7);">PS</div>
+            </div>
+          </div>
+          <div class="card-comment-row">💬 3 comments</div>
+        </div>
+
+        <div class="card" onclick="openCard('Responsive navbar','Build a responsive top navigation with mobile hamburger menu.','Frontend','med','Jul 29','Nadia T.','1 comment')">
+          <div class="card-tag" style="background:rgba(124,106,245,0.15);color:#a78bfa;">Frontend</div>
+          <div class="card-title">Responsive navbar component</div>
+          <div class="card-meta">
+            <div class="card-due">📅 Jul 29</div>
+            <div class="priority-badge priority-med">Medium</div>
+            <div class="assignees">
+              <div class="av-sm" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);">NT</div>
+            </div>
+          </div>
+          <div class="card-comment-row">💬 1 comment</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- COLUMN: REVIEW -->
+    <div class="column">
+      <div class="column-header">
+        <div class="col-dot" style="background:#7c6af5;"></div>
+        <div class="col-title">In Review</div>
+        <div class="col-count" id="review-count">1</div>
+        <button class="col-add" onclick="openAddTaskTo('review')" title="Add task">+</button>
+      </div>
+      <div class="card-list" id="col-review">
+
+        <div class="card" onclick="openCard('User research report','Summarized findings from 12 user interviews for the alpha product.','Research','low','Jul 25','Raj M., Nadia T.','7 comments')">
+          <div class="card-tag" style="background:rgba(168,85,247,0.15);color:#c084fc;">Research</div>
+          <div class="card-title">User research report</div>
+          <div class="card-meta">
+            <div class="card-due">📅 Jul 25</div>
+            <div class="priority-badge priority-low">Low</div>
+            <div class="assignees">
+              <div class="av-sm" style="background:linear-gradient(135deg,#34d399,#059669);">RM</div>
+              <div class="av-sm" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);">NT</div>
+            </div>
+          </div>
+          <div class="card-comment-row">💬 7 comments</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- COLUMN: DONE -->
+    <div class="column">
+      <div class="column-header">
+        <div class="col-dot" style="background:#34d399;"></div>
+        <div class="col-title">Done</div>
+        <div class="col-count" id="done-count">1</div>
+        <button class="col-add" onclick="openAddTaskTo('done')" title="Add task">+</button>
+      </div>
+      <div class="card-list" id="col-done">
+
+        <div class="card" style="opacity:0.6;" onclick="openCard('Project kickoff meeting','Held initial kickoff with all stakeholders to align on scope, timeline, and deliverables.','Meeting','low','Jul 20','All team','4 comments')">
+          <div class="card-tag" style="background:rgba(52,211,153,0.15);color:#34d399;">Meeting</div>
+          <div class="card-title">Project kickoff meeting ✅</div>
+          <div class="card-meta">
+            <div class="card-due">📅 Jul 20</div>
+            <div class="priority-badge priority-low">Done</div>
+            <div class="assignees">
+              <div class="av-sm" style="background:linear-gradient(135deg,#7c6af5,#a855f7);">AK</div>
+              <div class="av-sm" style="background:linear-gradient(135deg,#7c6af5,#a855f7);">PS</div>
+              <div class="av-sm" style="background:linear-gradient(135deg,#f87171,#dc2626);">SK</div>
+            </div>
+          </div>
+          <div class="card-comment-row">💬 4 comments</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CARD DETAIL MODAL -->
+<div class="modal-overlay" id="card-modal" onclick="closeModal('card-modal', event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Task Title</div>
+      <button class="modal-close" onclick="closeModal('card-modal')">✕</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;" id="modal-badges"></div>
+
+    <div class="modal-section">
+      <div class="modal-label">Description</div>
+      <div class="modal-desc" id="modal-desc">No description.</div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label">Assigned to</div>
+      <div id="modal-assignees" style="font-size:13px;color:var(--text);"></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label">Comments</div>
+      <div id="modal-comments">
+        <div class="comment-item">
+          <div class="avatar" style="width:26px;height:26px;font-size:10px;flex-shrink:0;">AK</div>
+          <div>
+            <div class="comment-text">Looks good! Let's move this forward after the standup.</div>
+            <div class="comment-meta">Arjun K. • 2 hours ago</div>
+          </div>
+        </div>
+      </div>
+      <div class="comment-box" style="margin-top:14px;">
+        <div class="avatar" style="width:30px;height:30px;font-size:11px;flex-shrink:0;">AK</div>
+        <input class="comment-input" id="comment-input" placeholder="Write a comment…" onkeydown="postComment(event)">
+        <button class="btn btn-primary" onclick="postCommentBtn()" style="padding:7px 12px;">Send</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:8px;border-top:1px solid var(--border);">
+      <button class="btn btn-ghost" onclick="closeModal('card-modal')">Close</button>
+      <button class="btn btn-primary" onclick="showToast('Task updated!');closeModal('card-modal')">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay" id="add-modal" onclick="closeModal('add-modal', event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">New Task</div>
+      <button class="modal-close" onclick="closeModal('add-modal')">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Task Title *</label>
+      <input class="form-input" id="new-title" placeholder="e.g. Implement login screen">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="new-desc" placeholder="Describe the task in detail…"></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="new-status">
+          <option value="todo">To Do</option>
+          <option value="progress">In Progress</option>
+          <option value="review">In Review</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select class="form-select" id="new-priority">
+          <option>High</option>
+          <option selected>Medium</option>
+          <option>Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Category / Tag</label>
+        <input class="form-input" id="new-tag" placeholder="e.g. Frontend">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input class="form-input" id="new-due" type="date">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Assign To</label>
+      <input class="form-input" id="new-assign" placeholder="e.g. Priya S.">
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeModal('add-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addTask()">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span style="color:var(--green);font-size:16px;">✓</span>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<script>
+  let addTarget = 'todo';
+
+  function setNav(el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function selectProject(el, name) {
+    document.querySelectorAll('.project-badge').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('proj-title').textContent = '📌 ' + name;
+    showToast('Switched to ' + name);
+  }
+
+  function setTab(el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    if (el.textContent !== 'Board') showToast(el.textContent + ' view coming soon!');
+  }
+
+  function openCard(title, desc, tag, priority, due, assignees, comments) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-desc').textContent = desc;
+    document.getElementById('modal-assignees').textContent = '👤 ' + assignees;
+
+    const badges = document.getElementById('modal-badges');
+    const pc = priority === 'high' ? 'priority-high' : priority === 'med' ? 'priority-med' : 'priority-low';
+    badges.innerHTML = `
+      <span class="card-tag" style="background:rgba(124,106,245,0.15);color:#a78bfa;">${tag}</span>
+      <span class="priority-badge ${pc}" style="padding:4px 10px;">${priority.charAt(0).toUpperCase()+priority.slice(1)} Priority</span>
+      <span class="card-due" style="font-size:12px;">📅 Due ${due}</span>
+    `;
+    document.getElementById('add-modal').classList.remove('open');
+    document.getElementById('card-modal').classList.add('open');
+  }
+
+  function openAddTask() { addTarget = 'todo'; openAddModal(); }
+  function openAddTaskTo(col) { addTarget = col; openAddModal(); }
+
+  function openAddModal() {
+    document.getElementById('new-status').value = addTarget;
+    document.getElementById('add-modal').classList.add('open');
+  }
+
+  function closeModal(id, event) {
+    if (!event || event.target.classList.contains('modal-overlay'))
+      document.getElementById(id).classList.remove('open');
+  }
+
+  function addTask() {
+    const title = document.getElementById('new-title').value.trim();
+    if (!title) { showToast('Please enter a task title!'); return; }
+
+    const priority = document.getElementById('new-priority').value;
+    const tag = document.getElementById('new-tag').value || 'General';
+    const due = document.getElementById('new-due').value
+      ? new Date(document.getElementById('new-due').value).toLocaleDateString('en-US',{month:'short',day:'numeric'})
+      : 'TBD';
+    const assign = document.getElementById('new-assign').value || 'Unassigned';
+    const initials = assign.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    const status = document.getElementById('new-status').value;
+    const pc = priority === 'High' ? 'priority-high' : priority === 'Medium' ? 'priority-med' : 'priority-low';
+    const colors = ['linear-gradient(135deg,#7c6af5,#a855f7)','linear-gradient(135deg,#34d399,#059669)','linear-gradient(135deg,#fbbf24,#f59e0b)'];
+    const bg = colors[Math.floor(Math.random()*3)];
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.onclick = () => openCard(title, document.getElementById('new-desc').value || 'No description.', tag, priority.toLowerCase(), due, assign, '0 comments');
+    card.innerHTML = `
+      <div class="card-tag" style="background:rgba(124,106,245,0.15);color:#a78bfa;">${tag}</div>
+      <div class="card-title">${title}</div>
+      <div class="card-meta">
+        <div class="card-due">📅 ${due}</div>
+        <div class="priority-badge ${pc}">${priority}</div>
+        <div class="assignees">
+          <div class="av-sm" style="background:${bg};">${initials}</div>
+        </div>
+      </div>
+      <div class="card-comment-row">💬 0 comments</div>
+    `;
+
+    const colMap = { todo:'col-todo', progress:'col-progress', review:'col-review', done:'col-done' };
+    const countMap = { todo:'todo-count', progress:'prog-count', review:'review-count', done:'done-count' };
+
+    document.getElementById(colMap[status]).prepend(card);
+    const countEl = document.getElementById(countMap[status]);
+    countEl.textContent = parseInt(countEl.textContent) + 1;
+
+    closeModal('add-modal');
+    showToast('Task "' + title.slice(0,20) + '…" created!');
+
+    // reset
+    ['new-title','new-desc','new-tag','new-due','new-assign'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  function postComment(e) { if (e.key === 'Enter') postCommentBtn(); }
+
+  function postCommentBtn() {
+    const input = document.getElementById('comment-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const item = document.createElement('div');
+    item.className = 'comment-item';
+    item.innerHTML = `
+      <div class="avatar" style="width:26px;height:26px;font-size:10px;flex-shrink:0;">AK</div>
+      <div>
+        <div class="comment-text">${text}</div>
+        <div class="comment-meta">Arjun K. • just now</div>
+      </div>
+    `;
+    document.getElementById('modal-comments').appendChild(item);
+    input.value = '';
+    showToast('Comment posted!');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>
